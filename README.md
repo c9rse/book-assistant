@@ -41,12 +41,9 @@ Next.js 16.3.0 (порт 3000)
 | Инструмент | `update_book` | Меняет переданные поля книги, остальные не трогает | нет |
 | Инструмент | `delete_book` | Удаляет книгу из SQLite безвозвратно | **да** |
 | Инструмент | `search_openlibrary` | Ищет книги во внешнем Open Library, результат кэшируется на 10 минут | нет |
-| Инструмент | `import_openlibrary_book` | Импортирует найденную книгу в локальный каталог | нет |
 | Ресурс | `library://books` | Весь каталог в JSON | — |
 | Ресурс | `library://books/{book_id}` | Карточка книги в JSON, URI-шаблон | — |
-| Ресурс | `library://reference` | Жанры, статусы, сведения о внешнем сервисе и лимиты | — |
 | Промпт | `recommend_books(genre, mood)` | Готовый запрос на подбор книг по жанру и настроению | — |
-| Промпт | `library_overview` | Готовый запрос на обзор каталога со статистикой | — |
 
 Список необратимых операций задан в одном месте —
 [`web/lib/approvals.ts`](web/lib/approvals.ts). Его используют и чат
@@ -90,7 +87,7 @@ book-assistant/
 │   ├── app/
 │   │   ├── page.tsx     # состояние MCP и модели
 │   │   ├── books/       # список, карточка, создание, удаление
-│   │   ├── reference/   # справочник из ресурса MCP
+│   │   ├── reference/   # справочник жанров и статусов
 │   │   ├── chat/        # чат и карточки вызовов инструментов
 │   │   └── api/         # /api/chat и /api/prompts
 │   ├── lib/
@@ -335,8 +332,8 @@ LLM_API_KEY=<ключ>
 | [`02-books.jpeg`](docs/screenshots/02-books.jpeg) | Каталог из ресурса `library://books` |
 | [`03-book-detail.jpeg`](docs/screenshots/03-book-detail.jpeg) | Карточка книги |
 | [`04-book-new.jpeg`](docs/screenshots/04-book-new.jpeg) | Форма создания книги |
-| [`05-reference.jpeg`](docs/screenshots/05-reference.jpeg) | Справочник из `library://reference` |
-| [`06-chat-empty.jpeg`](docs/screenshots/06-chat-empty.jpeg) | Чат и кнопки серверных промптов |
+| [`05-reference.jpeg`](docs/screenshots/05-reference.jpeg) | Справочник жанров, статусов и внешнего сервиса |
+| [`06-chat-empty.jpeg`](docs/screenshots/06-chat-empty.jpeg) | Чат и кнопка серверного промпта |
 | [`07-chat-search.jpeg`](docs/screenshots/07-chat-search.jpeg) | Обычный запрос и карточка `search_books` |
 | [`08-mobile-home.png`](docs/screenshots/08-mobile-home.png) | Главная на ширине 320 px |
 | [`09-mobile-chat.png`](docs/screenshots/09-mobile-chat.png) | Чат на ширине 320 px |
