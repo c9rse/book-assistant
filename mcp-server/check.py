@@ -131,6 +131,19 @@ async def check_authorized() -> None:
                 else:
                     fail(f"фильтр по статусу не сработал: {by_status_text}")
 
+                by_genre = await session.call_tool(
+                    "search_books", {"genre": "фантастика", "limit": 10}
+                )
+                by_genre_text = text_of(by_genre)
+                if (
+                    not by_genre.is_error
+                    and "Дюна" in by_genre_text
+                    and "Пикник на обочине" in by_genre_text
+                ):
+                    ok("search_books фильтрует каталог по жанру")
+                else:
+                    fail(f"фильтр по жанру не сработал: {by_genre_text}")
+
                 listing = await session.call_tool("search_books", {"limit": 50})
                 if "Мастер и Маргарита" in text_of(listing):
                     ok("search_books без запроса отдаёт весь каталог")

@@ -29,6 +29,9 @@ load_dotenv()
 ACADEMY_API_URL = os.environ.get(
     "ACADEMY_API_URL", "https://mocks.academy.sharapov.biz"
 ).rstrip("/")
+# Необязательный сегмент управляемого сбоя для проверки обработки ошибок:
+# 503, 429-2, timeout, slow-2000, garbage, reset. В обычном запуске пуст.
+ACADEMY_API_FAULT = os.environ.get("ACADEMY_API_FAULT", "").strip("/")
 USER_AGENT = "BookAssistantMCP/1.0 (educational practice project)"
 HTTP_TIMEOUT = 8.0
 CACHE_TTL = 600.0
@@ -132,7 +135,9 @@ async def fetch_openlibrary(query: str, limit: int) -> list[dict[str, Any]]:
     query = validate_text(query, "запрос", 200)
     limit = max(1, min(limit, 10))
     url = (
-        f"{ACADEMY_API_URL}/openlibrary/search.json?q={quote(query)}"
+        f"{ACADEMY_API_URL}/openlibrary/"
+        f"{f'_fault/{ACADEMY_API_FAULT}/' if ACADEMY_API_FAULT else ''}"
+        f"search.json?q={quote(query)}"
         "&fields=title,author_name,first_publish_year,edition_count"
         f"&limit={limit}"
     )
@@ -235,13 +240,22 @@ def create_server(token: str) -> MCPServer:
             str,
             Field(description="Подстрока названия или автора; пусто — весь каталог"),
         ] = "",
+        genre: Annotated[
+            str | None,
+            Field(
+                description=(
+                    "Фильтр жанра: роман, фантастика, фэнтези, детектив, история, "
+                    "наука, профессия, поэзия, приключения, антиутопия; None — любой"
+                )
+            ),
+        ] = None,
         status: Annotated[
             str | None,
             Field(description="Фильтр статуса: want_to_read, reading или read"),
         ] = None,
         limit: Annotated[int, Field(description="Сколько записей вернуть, 1–50")] = 10,
     ) -> str:
-        """Ищет книги в локальном каталоге по названию, автору или статусу.
+        """Ищет книги в локальном каталоге по названию, автору, жанру или статусу.
 
         Возвращает текстовый список книг. Если ничего не найдено, возвращает
         строку «Книги не найдены». Это поиск только по своей базе, без интернета.
@@ -249,11 +263,14 @@ def create_server(token: str) -> MCPServer:
         query = query.strip()
         if len(query) > 200:
             raise ToolError("Поле <запрос> длиннее 200 символов.")
+        if genre is not None:
+            genre = validate_genre(genre)
         if status is not None:
             status = validate_status(status)
         books = db.list_books(
             query=query or None,
             status=status,
+            genre=genre,
             limit=max(1, min(limit, 50)),
         )
         if not books:

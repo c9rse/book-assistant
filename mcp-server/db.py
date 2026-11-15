@@ -179,8 +179,9 @@ def list_books(
     query: str | None = None,
     status: str | None = None,
     limit: int = 50,
+    genre: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Возвращает каталог; query и status необязательны."""
+    """Возвращает каталог; query, status и genre необязательны."""
     limit = max(1, min(limit, 200))
     clauses: list[str] = []
     params: list[Any] = []
@@ -191,6 +192,9 @@ def list_books(
     if status:
         clauses.append("status = ?")
         params.append(status)
+    if genre:
+        clauses.append("genre = ?")
+        params.append(genre)
     where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
     with connect() as conn:
         rows = conn.execute(
