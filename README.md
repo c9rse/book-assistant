@@ -320,27 +320,6 @@ LLM_API_KEY=<ключ>
 - `delete_book` не выполняется без подтверждения ни в чате, ни в панели.
 - Внешний сервис вызывается с таймаутом и ограничением размера ответа.
 
-## Скриншоты
-
-Скриншоты панели и чата лежат в `docs/screenshots/`; они не обязательны для
-запуска. Мобильные снимки сделаны через CDP при `innerWidth = 320`:
-`scrollWidth` тоже равен 320, горизонтальной прокрутки нет.
-
-| Файл | Что видно |
-|---|---|
-| [`01-home.jpeg`](docs/screenshots/01-home.jpeg) | Главная: состояние MCP и Ollama |
-| [`02-books.jpeg`](docs/screenshots/02-books.jpeg) | Каталог из ресурса `library://books` |
-| [`03-book-detail.jpeg`](docs/screenshots/03-book-detail.jpeg) | Карточка книги |
-| [`04-book-new.jpeg`](docs/screenshots/04-book-new.jpeg) | Форма создания книги |
-| [`05-reference.jpeg`](docs/screenshots/05-reference.jpeg) | Справочник жанров, статусов и внешнего сервиса |
-| [`06-chat-empty.jpeg`](docs/screenshots/06-chat-empty.jpeg) | Чат и кнопка серверного промпта |
-| [`07-chat-search.jpeg`](docs/screenshots/07-chat-search.jpeg) | Обычный запрос и карточка `search_books` |
-| [`08-mobile-home.png`](docs/screenshots/08-mobile-home.png) | Главная на ширине 320 px |
-| [`09-mobile-chat.png`](docs/screenshots/09-mobile-chat.png) | Чат на ширине 320 px |
-| [`10-chat-tool-refusal.jpeg`](docs/screenshots/10-chat-tool-refusal.jpeg) | Отказ `update_book` с `isError: true` |
-| [`11-chat-delete-approval.jpeg`](docs/screenshots/11-chat-delete-approval.jpeg) | Подтверждение удаления в чате |
-| [`12-panel-toolerror.jpeg`](docs/screenshots/12-panel-toolerror.jpeg) | Текст `ToolError` над формой панели |
-
 ## Диагностика
 
 | Симптом | Что проверить |
