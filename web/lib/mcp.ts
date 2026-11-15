@@ -8,7 +8,6 @@ import type {
   BooksPayload,
   ConnectionState,
   PromptInfo,
-  ReferencePayload,
   ToolResult,
 } from "@/types";
 
@@ -141,10 +140,6 @@ export async function getBookById(id: number): Promise<Book | null> {
     }
     throw error;
   }
-}
-
-export async function getReference(): Promise<ReferencePayload> {
-  return readJsonResource<ReferencePayload>("library://reference");
 }
 
 export async function getPrompts(): Promise<PromptInfo[]> {

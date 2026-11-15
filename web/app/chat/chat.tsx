@@ -21,7 +21,6 @@ const TOOL_LABELS: Record<string, string> = {
   update_book: "Изменение книги",
   delete_book: "Удаление книги",
   search_openlibrary: "Поиск в Open Library",
-  import_openlibrary_book: "Импорт из Open Library",
 };
 
 function toolLabel(name: string): string {

@@ -1,24 +1,10 @@
 import Link from "next/link";
 
-import { friendlyMcpError, getReference } from "@/lib/mcp";
+import { REFERENCE } from "@/lib/reference";
 
 import { BookForm } from "./book-form";
 
-export const dynamic = "force-dynamic";
-
-export default async function NewBookPage() {
-  let reference;
-  try {
-    reference = await getReference();
-  } catch (cause) {
-    return (
-      <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">
-        <p className="font-medium">Форма недоступна</p>
-        <p className="mt-1">{friendlyMcpError(cause)}</p>
-      </div>
-    );
-  }
-
+export default function NewBookPage() {
   return (
     <div className="space-y-6">
       <div>
@@ -36,7 +22,7 @@ export default async function NewBookPage() {
           <code>add_book</code> на MCP-сервере.
         </p>
       </div>
-      <BookForm genres={reference.genres} statuses={reference.statuses} />
+      <BookForm genres={REFERENCE.genres} statuses={REFERENCE.statuses} />
     </div>
   );
 }
