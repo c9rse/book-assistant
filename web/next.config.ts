@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // В учебном проекте индикатор Next.js перекрывает мобильные скриншоты.
+  devIndicators: false,
 };
 
 export default nextConfig;
