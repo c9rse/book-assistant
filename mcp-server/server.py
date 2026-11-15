@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import json
 import os
 import secrets
 import time
@@ -173,7 +172,7 @@ async def fetch_openlibrary(query: str, limit: int) -> list[dict[str, Any]]:
         docs = payload.get("docs", [])
         if not isinstance(docs, list):
             raise ValueError("docs is not a list")
-    except (ValueError, json.JSONDecodeError) as exc:
+    except ValueError as exc:
         raise ToolError(
             "Внешний сервис вернул некорректный ответ. Попробуйте позже."
         ) from exc
@@ -433,61 +432,6 @@ def create_server(token: str) -> MCPServer:
         results = await fetch_openlibrary(query, limit)
         return format_external(results)
 
-    @server.tool(
-        title="Импортировать книгу из Open Library",
-        annotations=ToolAnnotations(
-            read_only_hint=False,
-            destructive_hint=False,
-            idempotent_hint=True,
-            open_world_hint=True,
-        ),
-    )
-    async def import_openlibrary_book(
-        query: Annotated[str, Field(description="Название книги или автор")],
-        index: Annotated[
-            int, Field(description="Номер результата поиска, начиная с 1")
-        ] = 1,
-    ) -> str:
-        """Находит книгу во внешнем каталоге и добавляет её в локальный каталог.
-
-        Если книга с таким названием и автором уже есть, повторно не добавляет.
-        """
-        if index < 1 or index > 10:
-            raise ToolError("Номер результата должен быть от 1 до 10.")
-        results = await fetch_openlibrary(query, 10)
-        if index > len(results):
-            raise ToolError(
-                f"Во внешнем каталоге нет результата с номером {index}. "
-                f"Найдено вариантов: {len(results)}."
-            )
-        item = results[index - 1]
-        title = str(item["title"])
-        author = ", ".join(item["authors"])
-
-        existing = db.list_books(query=title, limit=20)
-        for book in existing:
-            if (
-                book["title"].strip().lower() == title.strip().lower()
-                and book["author"].strip().lower() == author.strip().lower()
-            ):
-                return clip(
-                    "Книга уже есть в каталоге.\n" + format_book(book, full=True)
-                )
-
-        year = item.get("year")
-        book = db.create_book(
-            title=title,
-            author=author,
-            year=year if isinstance(year, int) else None,
-            genre="роман",
-            status="want_to_read",
-            rating=None,
-            notes="Импортировано из Open Library.",
-        )
-        return clip(
-            "Книга импортирована из Open Library.\n" + format_book(book, full=True)
-        )
-
     @server.resource(
         "library://books",
         name="books",
@@ -511,33 +455,6 @@ def create_server(token: str) -> MCPServer:
         if book is None:
             raise ValueError(f"Книга с идентификатором {book_id} не найдена.")
         return book
-
-    @server.resource(
-        "library://reference",
-        name="reference",
-        title="Справочник каталога",
-        description="Жанры, статусы и сведения о внешнем сервисе.",
-        mime_type="application/json",
-    )
-    def reference_resource() -> dict[str, Any]:
-        return {
-            "genres": list(db.GENRES),
-            "statuses": [
-                {"value": value, "label": STATUS_LABELS[value]} for value in db.STATUSES
-            ],
-            "external_service": {
-                "base_url": ACADEMY_API_URL,
-                "search_path": "/openlibrary/search.json",
-                "description": "Каталог Open Library: название, авторы, год, число изданий.",
-                "cache_ttl_seconds": int(CACHE_TTL),
-            },
-            "limits": {
-                "max_output_chars": MAX_OUTPUT,
-                "search_limit": 50,
-                "external_limit": 10,
-            },
-            "approval_required": ["delete_book"],
-        }
 
     @server.prompt(
         name="recommend_books",
@@ -566,20 +483,6 @@ def create_server(token: str) -> MCPServer:
             "2–3 варианта с коротким объяснением. Не придумывай книги, которых "
             "нет в каталоге.\n\n"
             f"Книги этого жанра в каталоге:\n{titles}"
-        )
-
-    @server.prompt(
-        name="library_overview",
-        title="Обзор библиотеки",
-        description="Запрос на краткий обзор всего каталога.",
-    )
-    def library_overview() -> str:
-        info = db.stats()
-        return (
-            "Сделай краткий обзор моей библиотеки: сколько книг, что читаю "
-            "сейчас, что прочитано и что стоит в очереди. Используй инструмент "
-            "search_books и ресурс library://books, не выдумывай данные.\n\n"
-            f"Статистика каталога: {json.dumps(info, ensure_ascii=False)}"
         )
 
     return server

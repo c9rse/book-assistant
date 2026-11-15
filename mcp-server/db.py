@@ -256,21 +256,3 @@ def delete_book(book_id: int) -> bool:
     with connect() as conn:
         cursor = conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
         return cursor.rowcount > 0
-
-
-def stats() -> dict[str, Any]:
-    with connect() as conn:
-        total = conn.execute("SELECT COUNT(*) FROM books").fetchone()[0]
-        by_status = {
-            row["status"]: row["count"]
-            for row in conn.execute(
-                "SELECT status, COUNT(*) AS count FROM books GROUP BY status"
-            ).fetchall()
-        }
-        by_genre = {
-            row["genre"]: row["count"]
-            for row in conn.execute(
-                "SELECT genre, COUNT(*) AS count FROM books GROUP BY genre ORDER BY count DESC"
-            ).fetchall()
-        }
-    return {"total": total, "by_status": by_status, "by_genre": by_genre}

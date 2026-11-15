@@ -197,10 +197,10 @@ async def check_authorized() -> None:
 
                 resources = await session.list_resources()
                 uris = {str(resource.uri) for resource in resources.resources}
-                if "library://books" in uris and "library://reference" in uris:
-                    ok("ресурсы library://books и library://reference доступны")
+                if "library://books" in uris:
+                    ok("ресурс library://books доступен")
                 else:
-                    fail(f"не найдены обязательные ресурсы: {uris}")
+                    fail(f"не найден обязательный ресурс library://books: {uris}")
 
                 templates = await session.list_resource_templates()
                 template_uris = {
@@ -226,10 +226,10 @@ async def check_authorized() -> None:
 
                 prompts = await session.list_prompts()
                 prompt_names = {prompt.name for prompt in prompts.prompts}
-                if "recommend_books" in prompt_names:
-                    ok(f"промпты доступны: {', '.join(sorted(prompt_names))}")
+                if prompt_names == {"recommend_books"}:
+                    ok("промпт recommend_books доступен")
                 else:
-                    fail("промпт recommend_books не найден")
+                    fail(f"ожидался только recommend_books, получены: {prompt_names}")
 
                 prompt = await session.get_prompt(
                     "recommend_books", {"genre": "фантастика", "mood": "спокойное"}
