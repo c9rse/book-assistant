@@ -9,7 +9,7 @@ import {
 } from "ai";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { NEEDS_APPROVAL } from "@/lib/approvals";
+import { requiresApproval } from "@/lib/approvals";
 import type { PromptInfo } from "@/types";
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
@@ -25,6 +25,30 @@ const TOOL_LABELS: Record<string, string> = {
 
 function toolLabel(name: string): string {
   return TOOL_LABELS[name] ?? name;
+}
+
+function toolStateLabel(
+  part: DynamicToolUIPart,
+  outputIsError: boolean,
+): string {
+  switch (part.state) {
+    case "input-streaming":
+      return "Аргументы";
+    case "input-available":
+      return "Выполняется";
+    case "approval-requested":
+      return "Нужно подтверждение";
+    case "approval-responded":
+      return part.approval.approved ? "Одобрено" : "Отклонено";
+    case "output-available":
+      return outputIsError ? "Отказ инструмента" : "Готово";
+    case "output-error":
+      return "Ошибка";
+    case "output-denied":
+      return "Отказ человека";
+    default:
+      return "";
+  }
 }
 
 function formatJson(value: unknown): string {
@@ -79,7 +103,7 @@ function toolOutputIsError(output: unknown): boolean {
 
 function StatusBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[11px] text-stone-600">
+    <span className="rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
       {children}
     </span>
   );
@@ -99,13 +123,13 @@ function ApprovalState({
   if (part.state === "approval-requested") {
     if (part.approval.isAutomatic) {
       return (
-        <p className="text-sm text-amber-800">
+        <p className="text-sm text-yellow-800">
           Автоматическая проверка подтверждения…
         </p>
       );
     }
     return (
-      <div className="mt-3 space-y-3 rounded-lg border border-red-300 bg-red-50 p-3">
+      <div className="mt-3 space-y-3 rounded-md border border-red-300 bg-red-50 p-3">
         <p className="text-sm font-medium text-red-900">
           Удаление книги необратимо. Подтвердите операцию.
         </p>
@@ -119,7 +143,7 @@ function ApprovalState({
             type="button"
             disabled={disabled}
             onClick={() => onApprove(part.approval.id)}
-            className="rounded-md bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-danger"
           >
             Подтвердить удаление
           </button>
@@ -127,7 +151,7 @@ function ApprovalState({
             type="button"
             disabled={disabled}
             onClick={() => onDeny(part.approval.id)}
-            className="rounded-md border border-stone-400 bg-white px-3 py-1.5 text-sm text-stone-800 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-secondary"
           >
             Отказаться
           </button>
@@ -139,7 +163,7 @@ function ApprovalState({
   if (part.state === "approval-responded") {
     return (
       <p
-        className={`mt-2 text-sm ${part.approval.approved ? "text-emerald-800" : "text-red-800"}`}
+        className={`mt-2 text-sm ${part.approval.approved ? "text-green-800" : "text-red-800"}`}
       >
         {part.approval.approved
           ? "Человек подтвердил операцию."
@@ -171,9 +195,7 @@ function ToolCallCard({
   disabled: boolean;
 }) {
   const label = toolLabel(part.toolName);
-  const dangerous = NEEDS_APPROVAL.includes(
-    part.toolName as (typeof NEEDS_APPROVAL)[number],
-  );
+  const dangerous = requiresApproval(part.toolName);
   const input = formatJson(part.input);
   const output =
     part.state === "output-available" ? toolOutputText(part.output) : "";
@@ -182,39 +204,24 @@ function ToolCallCard({
 
   return (
     <div
-      className={`mt-3 rounded-lg border p-3 ${
+      className={`mt-3 rounded-md border p-3 ${
         dangerous || outputIsError
-          ? "border-red-300 bg-red-50/60"
-          : "border-stone-300 bg-stone-50/80"
+          ? "border-red-300 bg-red-50"
+          : "border-gray-300 bg-gray-50"
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span aria-hidden className="text-sm">
-          ⚙
-        </span>
-        <span className="text-sm font-medium text-stone-900">{label}</span>
-        <code className="rounded bg-white px-1.5 py-0.5 text-[11px] text-stone-500">
+        <span className="text-sm font-medium">{label}</span>
+        <code className="rounded bg-white px-1.5 py-0.5 text-xs text-gray-500">
           {part.toolName}
         </code>
-        <StatusBadge>
-          {part.state === "input-streaming" && "Аргументы"}
-          {part.state === "input-available" && "Выполняется"}
-          {part.state === "approval-requested" && "Нужно подтверждение"}
-          {part.state === "approval-responded" &&
-            (part.approval.approved ? "Одобрено" : "Отклонено")}
-          {part.state === "output-available" &&
-            (outputIsError ? "Отказ инструмента" : "Готово")}
-          {part.state === "output-error" && "Ошибка"}
-          {part.state === "output-denied" && "Отказ человека"}
-        </StatusBadge>
+        <StatusBadge>{toolStateLabel(part, outputIsError)}</StatusBadge>
       </div>
 
       {input && (
         <div className="mt-2">
-          <p className="text-[11px] uppercase tracking-wide text-stone-500">
-            Аргументы
-          </p>
-          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-white/80 p-2 text-xs text-stone-800">
+          <p className="text-xs text-gray-500">Аргументы</p>
+          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-white p-2 text-xs text-gray-800">
             {input}
           </pre>
         </div>
@@ -228,12 +235,12 @@ function ToolCallCard({
       />
 
       {part.state === "input-streaming" && (
-        <p className="mt-2 text-sm text-stone-500">
+        <p className="mt-2 text-sm text-gray-500">
           Модель формирует аргументы вызова…
         </p>
       )}
       {part.state === "input-available" && (
-        <p className="mt-2 text-sm text-stone-500">
+        <p className="mt-2 text-sm text-gray-500">
           Инструмент выполняется на MCP-сервере…
         </p>
       )}
@@ -241,7 +248,7 @@ function ToolCallCard({
       {output && (
         <div className="mt-2">
           <p
-            className={`text-[11px] uppercase tracking-wide ${outputIsError ? "text-red-700" : "text-stone-500"}`}
+            className={`text-xs ${outputIsError ? "text-red-700" : "text-gray-500"}`}
           >
             {outputIsError ? "Отказ инструмента" : "Результат"}
           </p>
@@ -249,7 +256,7 @@ function ToolCallCard({
             className={`mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded p-2 text-xs ${
               outputIsError
                 ? "border border-red-200 bg-red-100 text-red-900"
-                : "bg-white/80 text-stone-800"
+                : "bg-white text-gray-800"
             }`}
           >
             {output}
@@ -277,16 +284,15 @@ function PromptPanel({
 }) {
   const [openName, setOpenName] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const openPrompt = prompts.find((item) => item.name === openName);
 
   if (prompts.length === 0) {
     return null;
   }
 
   return (
-    <div className="rounded-lg border border-stone-300 bg-white/60 p-3">
-      <p className="text-xs uppercase tracking-wide text-stone-500">
-        Серверные промпты MCP
-      </p>
+    <div className="card">
+      <p className="text-xs text-gray-500">Серверные промпты MCP</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {prompts.map((prompt) => {
           const hasArguments = prompt.arguments.length > 0;
@@ -308,7 +314,7 @@ function PromptPanel({
                   ),
                 );
               }}
-              className="rounded-full border border-stone-400 bg-white px-3 py-1 text-xs text-stone-800 hover:border-amber-700 hover:text-amber-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full border border-gray-300 bg-white px-3 py-1 text-xs hover:border-blue-400 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {prompt.title ?? prompt.name}
             </button>
@@ -316,52 +322,41 @@ function PromptPanel({
         })}
       </div>
 
-      {openName &&
-        (() => {
-          const prompt = prompts.find((item) => item.name === openName);
-          if (!prompt) {
-            return null;
-          }
-          return (
-            <form
-              className="mt-3 space-y-2 rounded-md bg-stone-100 p-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                onSendPrompt(prompt, values);
-                setOpenName(null);
-              }}
-            >
-              {prompt.arguments.map((argument) => (
-                <label key={argument.name} className="block text-xs">
-                  <span className="text-stone-700">
-                    {argument.description ?? argument.name}
-                    {argument.required ? " *" : ""}
-                  </span>
-                  <input
-                    type="text"
-                    value={values[argument.name] ?? ""}
-                    onChange={(event) =>
-                      setValues((current) => ({
-                        ...current,
-                        [argument.name]: event.target.value,
-                      }))
-                    }
-                    required={argument.required}
-                    placeholder="Любой"
-                    className="mt-1 w-full rounded border border-stone-400 bg-white px-2 py-1 text-sm"
-                  />
-                </label>
-              ))}
-              <button
-                type="submit"
-                disabled={disabled}
-                className="rounded-md bg-stone-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Собрать промпт и отправить
-              </button>
-            </form>
-          );
-        })()}
+      {openPrompt && (
+        <form
+          className="mt-3 space-y-2 rounded-md bg-gray-50 p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSendPrompt(openPrompt, values);
+            setOpenName(null);
+          }}
+        >
+          {openPrompt.arguments.map((argument) => (
+            <label key={argument.name} className="block text-xs">
+              <span className="text-gray-700">
+                {argument.description ?? argument.name}
+                {argument.required ? " *" : ""}
+              </span>
+              <input
+                type="text"
+                value={values[argument.name] ?? ""}
+                onChange={(event) =>
+                  setValues((current) => ({
+                    ...current,
+                    [argument.name]: event.target.value,
+                  }))
+                }
+                required={argument.required}
+                placeholder="Значение"
+                className="input mt-1"
+              />
+            </label>
+          ))}
+          <button type="submit" disabled={disabled} className="btn">
+            Собрать промпт и отправить
+          </button>
+        </form>
+      )}
     </div>
   );
 }
@@ -387,7 +382,6 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const busy = status === "submitted" || status === "streaming";
-  const inputDisabled = busy;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -395,7 +389,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
 
   async function submit(text: string) {
     const trimmed = text.trim();
-    if (!trimmed || inputDisabled) {
+    if (!trimmed || busy) {
       return;
     }
     setPromptError(null);
@@ -406,7 +400,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
   }
 
   async function sendPrompt(prompt: PromptInfo, args: Record<string, string>) {
-    if (inputDisabled) {
+    if (busy) {
       return;
     }
     setPromptBusy(true);
@@ -450,19 +444,19 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
     <div className="flex min-h-[28rem] flex-1 flex-col gap-3">
       <div
         aria-live="polite"
-        className="flex-1 space-y-4 overflow-y-auto rounded-xl border border-stone-300 bg-white/50 p-3 sm:p-4"
+        className="card flex-1 space-y-4 overflow-y-auto p-3 sm:p-4"
       >
         {messages.length === 0 && (
           <div className="mx-auto max-w-xl space-y-3 py-6 text-center">
-            <p className="font-serif text-xl text-stone-900">
+            <p className="text-xl font-medium">
               Спросите о книгах или попросите изменить каталог
             </p>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-gray-600">
               Ассистент вызовет инструменты MCP и покажет каждый вызов:
               имя, аргументы и результат. Удаление требует вашего
               подтверждения.
             </p>
-            <ul className="space-y-1 text-left text-sm text-stone-600">
+            <ul className="space-y-1 text-left text-sm text-gray-600">
               <li>«Найди книги про космос»</li>
               <li>«Добавь «Дюну» Фрэнка Герберта, жанр Фантастика»</li>
               <li>«Что сейчас читаю?»</li>
@@ -476,7 +470,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
             key={message.id}
             className={
               message.role === "user"
-                ? "ml-auto max-w-[90%] rounded-xl bg-amber-900/90 px-3 py-2 text-sm text-white sm:max-w-[80%]"
+                ? "ml-auto max-w-[90%] rounded-lg bg-blue-600 px-3 py-2 text-sm text-white sm:max-w-[80%]"
                 : "max-w-full"
             }
           >
@@ -493,7 +487,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
                     return (
                       <p
                         key={`${message.id}-text-${index}`}
-                        className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-800"
+                        className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-800"
                       >
                         {part.text}
                       </p>
@@ -503,7 +497,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
                     return index > 0 ? (
                       <hr
                         key={`${message.id}-step-${index}`}
-                        className="my-3 border-stone-200"
+                        className="my-3 border-gray-200"
                       />
                     ) : null;
                   }
@@ -512,7 +506,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
                       <ToolCallCard
                         key={`${message.id}-${part.toolCallId}`}
                         part={part}
-                        disabled={inputDisabled || promptBusy}
+                        disabled={busy || promptBusy}
                         onApprove={(approvalId) => {
                           void addToolApprovalResponse({
                             id: approvalId,
@@ -529,9 +523,6 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
                       />
                     );
                   }
-                  if (part.type === "reasoning") {
-                    return null;
-                  }
                   return null;
                 })}
               </div>
@@ -540,7 +531,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
         ))}
 
         {busy && (
-          <p className="animate-pulse text-sm text-stone-500">
+          <p className="animate-pulse text-sm text-gray-500">
             Ассистент отвечает…
           </p>
         )}
@@ -548,17 +539,14 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
       </div>
 
       {(error || promptError) && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900"
-        >
+        <p role="alert" className="alert-error">
           {promptError ?? error?.message}
         </p>
       )}
 
       <PromptPanel
         prompts={prompts}
-        disabled={inputDisabled || promptBusy}
+        disabled={busy || promptBusy}
         onSendPrompt={(prompt, args) => {
           void sendPrompt(prompt, args);
         }}
@@ -572,7 +560,7 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
           id="chat-input"
           rows={2}
           value={input}
-          disabled={inputDisabled}
+          disabled={busy}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
@@ -583,17 +571,17 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
             }
           }}
           placeholder={
-            inputDisabled
+            busy
               ? "Дождитесь окончания ответа…"
               : "Например: добавь книгу «Дюна», жанр Фантастика"
           }
-          className="w-full resize-y rounded-lg border border-stone-400 bg-white px-3 py-2 text-sm outline-none focus:border-amber-700 disabled:cursor-not-allowed disabled:bg-stone-100"
+          className="input resize-y"
         />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
-            disabled={inputDisabled || promptBusy || !input.trim()}
-            className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={busy || promptBusy || !input.trim()}
+            className="btn"
           >
             Отправить
           </button>
@@ -601,12 +589,12 @@ export default function Chat({ prompts }: { prompts: PromptInfo[] }) {
             <button
               type="button"
               onClick={() => void stop()}
-              className="rounded-md border border-stone-400 bg-white px-3 py-2 text-sm text-stone-800 hover:bg-stone-100"
+              className="btn-secondary"
             >
               Остановить
             </button>
           )}
-          <span className="text-xs text-stone-500">
+          <span className="text-xs text-gray-500">
             Enter — отправить, Shift+Enter — новая строка
           </span>
         </div>

@@ -20,17 +20,17 @@ export default async function ChatPage() {
   return (
     <div className="flex flex-col gap-4">
       <header className="max-w-3xl space-y-2">
-        <h2 className="font-serif text-3xl text-stone-900">Чат-ассистент</h2>
-        <p className="text-sm text-stone-700">
+        <h2 className="text-2xl font-bold">Чат-ассистент</h2>
+        <p className="text-sm text-gray-700">
           Модель получает те же инструменты MCP, что и панель. Каждый вызов
-          виден в ленте: имя инструмента, аргументы и ответ сервера. Запросы
-          к MCP идут только с сервера Next.js —{" "}
-          <Link href="/reference" className="underline underline-offset-4">
+          виден в ленте: имя инструмента, аргументы и ответ сервера. Запросы к
+          MCP идут только с сервера Next.js, поэтому{" "}
+          <Link href="/reference" className="link">
             токен в браузер не попадает
           </Link>
           .
         </p>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-gray-500">
           Модель: {process.env.LLM_MODEL ?? "qwen3:4b-instruct"}. Если ответ
           пустой или инструмент не вызван, проверьте, что Ollama запущена.
         </p>
@@ -39,7 +39,7 @@ export default async function ChatPage() {
       {connectionError && (
         <p
           role="alert"
-          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          className="rounded-lg border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900"
         >
           {connectionError} Промпты MCP временно недоступны, но поле ввода
           остаётся рабочим.

@@ -23,24 +23,24 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className="min-h-screen antialiased">
-        <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 sm:px-6">
-          <header className="flex flex-col gap-4 border-b border-stone-300 py-5 sm:flex-row sm:items-end sm:justify-between">
-            <Link href="/" className="group">
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-500">
+      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
+        <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-4">
+          <header className="flex flex-col gap-3 border-b border-gray-200 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <Link href="/">
+              <span className="text-xs text-gray-500">
                 Практика · MCP + Next.js
-              </p>
-              <h1 className="font-serif text-2xl text-stone-900 group-hover:text-amber-800 sm:text-3xl">
+              </span>
+              <h1 className="text-2xl font-bold text-gray-900">
                 Библиотека академии
               </h1>
             </Link>
             <nav aria-label="Основная навигация">
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {navigation.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-stone-600 underline-offset-4 hover:text-amber-800 hover:underline"
+                      className="text-gray-600 hover:text-blue-700"
                     >
                       {item.label}
                     </Link>
@@ -49,10 +49,12 @@ export default function RootLayout({
               </ul>
             </nav>
           </header>
-          <main className="flex-1 py-8">{children}</main>
-          <footer className="border-t border-stone-300 py-5 text-xs text-stone-500">
-            Данные каталога хранятся в SQLite на MCP-сервере. Интерфейс не
-            обращается к серверу напрямую из браузера.
+
+          <main className="flex-1 py-6">{children}</main>
+
+          <footer className="border-t border-gray-200 py-4 text-xs text-gray-500">
+            Данные каталога хранятся в SQLite на MCP-сервере. Браузер не
+            обращается к MCP-серверу напрямую.
           </footer>
         </div>
       </body>

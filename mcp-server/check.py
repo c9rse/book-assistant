@@ -197,10 +197,10 @@ async def check_authorized() -> None:
 
                 resources = await session.list_resources()
                 uris = {str(resource.uri) for resource in resources.resources}
-                if "library://books" in uris:
-                    ok("ресурс library://books доступен")
+                if {"library://books", "library://reference"} <= uris:
+                    ok("ресурсы library://books и library://reference доступны")
                 else:
-                    fail(f"не найден обязательный ресурс library://books: {uris}")
+                    fail(f"не найдены обязательные ресурсы: {uris}")
 
                 templates = await session.list_resource_templates()
                 template_uris = {
@@ -217,6 +217,13 @@ async def check_authorized() -> None:
                     ok("ресурс каталога отдаёт книги")
                 else:
                     fail(f"ресурс каталога пуст: {text_of(books)}")
+
+                reference = await session.read_resource("library://reference")
+                reference_text = text_of(reference)
+                if "фантастика" in reference_text and "want_to_read" in reference_text:
+                    ok("ресурс library://reference отдаёт справочник")
+                else:
+                    fail(f"справочник не прочитан: {reference_text}")
 
                 card = await session.read_resource("library://books/1")
                 if "Булгаков" in text_of(card):

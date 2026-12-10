@@ -444,6 +444,39 @@ def create_server(token: str) -> MCPServer:
         return {"count": len(books), "books": books}
 
     @server.resource(
+        "library://reference",
+        name="reference",
+        title="Справочник каталога",
+        description=(
+            "Жанры, статусы чтения, параметры внешнего сервиса и ограничения "
+            "сервера в формате JSON."
+        ),
+        mime_type="application/json",
+    )
+    def reference_resource() -> dict[str, Any]:
+        return {
+            "genres": list(db.GENRES),
+            "statuses": [
+                {"value": status, "label": STATUS_LABELS[status]}
+                for status in db.STATUSES
+            ],
+            "external_service": {
+                "base_url": ACADEMY_API_URL,
+                "search_path": "/openlibrary/search.json",
+                "description": (
+                    "Каталог Open Library: название, авторы, год, число изданий."
+                ),
+                "cache_ttl_seconds": int(CACHE_TTL),
+                "timeout_seconds": HTTP_TIMEOUT,
+            },
+            "limits": {
+                "max_output_chars": MAX_OUTPUT,
+                "search_limit": 50,
+                "external_limit": 10,
+            },
+        }
+
+    @server.resource(
         "library://books/{book_id}",
         name="book",
         title="Карточка книги",

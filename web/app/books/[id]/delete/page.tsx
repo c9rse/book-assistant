@@ -23,7 +23,7 @@ export default async function DeleteBookPage({
     book = await getBookById(bookId);
   } catch (cause) {
     return (
-      <div className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+      <div className="alert-error">
         <p className="font-medium">Страница недоступна</p>
         <p className="mt-1">{friendlyMcpError(cause)}</p>
       </div>
@@ -37,16 +37,11 @@ export default async function DeleteBookPage({
   return (
     <div className="max-w-xl space-y-6">
       <div>
-        <Link
-          href={`/books/${book.id}`}
-          className="text-sm text-stone-600 underline-offset-4 hover:text-amber-800 hover:underline"
-        >
+        <Link href={`/books/${book.id}`} className="link text-sm">
           ← К карточке книги
         </Link>
-        <h2 className="mt-2 font-serif text-3xl text-stone-900">
-          Подтверждение удаления
-        </h2>
-        <p className="mt-1 text-sm text-stone-600">
+        <h2 className="mt-2 text-2xl font-bold">Подтверждение удаления</h2>
+        <p className="mt-1 text-sm text-gray-600">
           Необратимая операция. Как и в чате, она выполняется только после
           явного согласия человека.
         </p>

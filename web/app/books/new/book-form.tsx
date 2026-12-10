@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useActionState } from "react";
 
@@ -6,8 +6,7 @@ import type { ActionResult, ReferenceStatus } from "@/types";
 
 import { createBookAction } from "../actions";
 
-const inputClassName =
-  "mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-200";
+const inputClassName = "input mt-1";
 
 export function BookForm({
   genres,
@@ -26,7 +25,7 @@ export function BookForm({
       {state.error ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+          className="alert-error"
         >
           {state.error}
         </div>
@@ -135,7 +134,7 @@ export function BookForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-amber-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-900 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn"
       >
         {pending ? "Добавляем…" : "Добавить книгу"}
       </button>

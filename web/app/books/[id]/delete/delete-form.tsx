@@ -21,30 +21,23 @@ export function DeleteBookForm({
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="book_id" value={bookId} />
+
       {state.error ? (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900"
-        >
+        <div role="alert" className="alert-error">
           {state.error}
         </div>
       ) : null}
-      <p className="rounded-lg border border-red-300 bg-white/70 p-4 text-sm text-stone-800">
+
+      <p className="card text-sm">
         Будет удалена книга <strong>«{title}»</strong>. Восстановить её из
         интерфейса нельзя.
       </p>
+
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className="btn-danger">
           {pending ? "Удаляем…" : "Да, удалить безвозвратно"}
         </button>
-        <a
-          href={`/books/${bookId}`}
-          className="rounded-lg border border-stone-300 px-4 py-2 text-sm text-stone-700 hover:bg-white"
-        >
+        <a href={`/books/${bookId}`} className="btn-secondary">
           Отмена
         </a>
       </div>

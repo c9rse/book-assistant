@@ -30,13 +30,13 @@ export interface ReferencePayload {
     search_path: string;
     description: string;
     cache_ttl_seconds: number;
+    timeout_seconds: number;
   };
   limits: {
     max_output_chars: number;
     search_limit: number;
     external_limit: number;
   };
-  approval_required: string[];
 }
 
 export interface ToolResult {

@@ -2,12 +2,12 @@ import "server-only";
 
 import { createMCPClient } from "@ai-sdk/mcp";
 
-import { NEEDS_APPROVAL } from "@/lib/approvals";
 import type {
   Book,
   BooksPayload,
   ConnectionState,
   PromptInfo,
+  ReferencePayload,
   ToolResult,
 } from "@/types";
 
@@ -142,6 +142,10 @@ export async function getBookById(id: number): Promise<Book | null> {
   }
 }
 
+export async function getReference(): Promise<ReferencePayload> {
+  return readJsonResource<ReferencePayload>("library://reference");
+}
+
 export async function getPrompts(): Promise<PromptInfo[]> {
   const client = await openMcp();
   try {
@@ -190,10 +194,4 @@ export async function checkMcpConnection(): Promise<ConnectionState> {
   } catch (error) {
     return { ok: false, message: friendlyMcpError(error) };
   }
-}
-
-export function toolNeedsApproval(toolName: string): boolean {
-  return NEEDS_APPROVAL.includes(
-    toolName as (typeof NEEDS_APPROVAL)[number],
-  );
 }

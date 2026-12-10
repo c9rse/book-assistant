@@ -1,23 +1,39 @@
-import { REFERENCE } from "@/lib/reference";
+import { NEEDS_APPROVAL } from "@/lib/approvals";
+import { friendlyMcpError, getReference } from "@/lib/mcp";
 
-export default function ReferencePage() {
+export const dynamic = "force-dynamic";
+
+export default async function ReferencePage() {
+  let reference;
+  try {
+    reference = await getReference();
+  } catch (cause) {
+    return (
+      <div className="alert-error">
+        <p className="font-medium">Справочник недоступен</p>
+        <p className="mt-1">{friendlyMcpError(cause)}</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h2 className="font-serif text-3xl text-stone-900">Справочник</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          Жанры и статусы совпадают с проверками MCP-сервера.
+        <h2 className="text-2xl font-bold">Справочник</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Данные получены из ресурса MCP-сервера{" "}
+          <code>library://reference</code>.
         </p>
       </div>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-stone-300 bg-white/70 p-5">
-          <h3 className="font-medium text-stone-900">Жанры</h3>
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="card">
+          <h3 className="font-medium">Жанры</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {REFERENCE.genres.map((genre) => (
+            {reference.genres.map((genre) => (
               <li
                 key={genre}
-                className="rounded-full border border-stone-300 bg-stone-50 px-3 py-1 text-sm"
+                className="rounded border border-gray-300 bg-gray-50 px-2 py-1 text-sm"
               >
                 {genre}
               </li>
@@ -25,69 +41,69 @@ export default function ReferencePage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-stone-300 bg-white/70 p-5">
-          <h3 className="font-medium text-stone-900">Статусы чтения</h3>
+        <div className="card">
+          <h3 className="font-medium">Статусы чтения</h3>
           <ul className="mt-3 space-y-2 text-sm">
-            {REFERENCE.statuses.map((status) => (
+            {reference.statuses.map((status) => (
               <li key={status.value} className="flex justify-between gap-3">
                 <span>{status.label}</span>
-                <code className="text-stone-500">{status.value}</code>
+                <code className="text-gray-500">{status.value}</code>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="rounded-xl border border-stone-300 bg-white/70 p-5">
-        <h3 className="font-medium text-stone-900">Внешний сервис</h3>
+      <section className="card">
+        <h3 className="font-medium">Внешний сервис</h3>
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
-              Адрес
-            </dt>
+            <dt className="text-xs text-gray-500">Адрес</dt>
             <dd className="mt-1 break-all">
-              {REFERENCE.external_service.base_url}
+              {reference.external_service.base_url}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
-              Путь поиска
-            </dt>
+            <dt className="text-xs text-gray-500">Путь поиска</dt>
             <dd className="mt-1">
-              <code>{REFERENCE.external_service.search_path}</code>
+              <code>{reference.external_service.search_path}</code>
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
-              Что даёт
-            </dt>
-            <dd className="mt-1">{REFERENCE.external_service.description}</dd>
-          </div>
-          <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
-              Кэш
-            </dt>
+            <dt className="text-xs text-gray-500">Что даёт</dt>
             <dd className="mt-1">
-              {REFERENCE.external_service.cache_ttl_seconds} секунд
+              {reference.external_service.description}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
-              Требует подтверждения
-            </dt>
+            <dt className="text-xs text-gray-500">Таймаут</dt>
             <dd className="mt-1">
-              {REFERENCE.approval_required.join(", ") || "нет"}
+              {reference.external_service.timeout_seconds} секунд
             </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-gray-500">Кэш</dt>
+            <dd className="mt-1">
+              {reference.external_service.cache_ttl_seconds} секунд
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-gray-500">Требует подтверждения</dt>
+            <dd className="mt-1">{NEEDS_APPROVAL.join(", ") || "нет"}</dd>
           </div>
         </dl>
       </section>
 
-      <section className="rounded-xl border border-stone-300 bg-white/70 p-5 text-sm text-stone-700">
-        <h3 className="font-medium text-stone-900">Ограничения сервера</h3>
+      <section className="card text-sm text-gray-700">
+        <h3 className="font-medium text-gray-900">Ограничения сервера</h3>
         <ul className="mt-3 list-disc space-y-1 pl-5">
-          <li>Вывод инструмента: до {REFERENCE.limits.max_output_chars} символов.</li>
-          <li>Поиск по каталогу: до {REFERENCE.limits.search_limit} записей.</li>
-          <li>Внешний поиск: до {REFERENCE.limits.external_limit} результатов.</li>
+          <li>
+            Вывод инструмента: до {reference.limits.max_output_chars} символов.
+          </li>
+          <li>Поиск по каталогу: до {reference.limits.search_limit} записей.</li>
+          <li>
+            Внешний поиск: до {reference.limits.external_limit} результатов.
+          </li>
         </ul>
       </section>
     </div>
