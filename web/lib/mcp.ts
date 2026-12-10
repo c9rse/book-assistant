@@ -11,9 +11,7 @@ import type {
   ToolResult,
 } from "@/types";
 
-export const MCP_URL = process.env.MCP_URL ?? "http://127.0.0.1:8000/mcp";
-
-export class McpUnavailableError extends Error {}
+class McpUnavailableError extends Error {}
 
 type McpClient = Awaited<ReturnType<typeof createMCPClient>>;
 

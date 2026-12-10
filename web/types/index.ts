@@ -6,7 +6,7 @@ export interface Book {
   author: string;
   year: number | null;
   genre: string;
-  status: BookStatus | string;
+  status: BookStatus;
   rating: number | null;
   notes: string;
   created_at: string;
