@@ -9,10 +9,6 @@ interface PromptRequest {
   arguments?: unknown;
 }
 
-/**
- * Готовит серверный промпт MCP к отправке в чат.
- * Браузер получает только текст промпта, но не токен и не адрес MCP.
- */
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as PromptRequest;

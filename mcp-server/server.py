@@ -28,8 +28,6 @@ load_dotenv()
 ACADEMY_API_URL = os.environ.get(
     "ACADEMY_API_URL", "https://mocks.academy.sharapov.biz"
 ).rstrip("/")
-# Необязательный сегмент управляемого сбоя для проверки обработки ошибок:
-# 503, 429-2, timeout, slow-2000, garbage, reset. В обычном запуске пуст.
 ACADEMY_API_FAULT = os.environ.get("ACADEMY_API_FAULT", "").strip("/")
 USER_AGENT = "BookAssistantMCP/1.0 (educational practice project)"
 HTTP_TIMEOUT = 8.0

@@ -45,11 +45,7 @@ export async function openMcp(): Promise<McpClient> {
 }
 
 export async function closeMcp(client: McpClient): Promise<void> {
-  try {
-    await client.close();
-  } catch {
-    // Соединение могло уже закрыться после ошибки — это не мешает ответу.
-  }
+  await client.close().catch(() => undefined);
 }
 
 export function friendlyMcpError(error: unknown): string {

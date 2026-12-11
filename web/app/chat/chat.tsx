@@ -62,10 +62,6 @@ function formatJson(value: unknown): string {
   }
 }
 
-/**
- * MCP возвращает содержимое в поле content, ресурсы — в contents.
- * Показываем текст без изменений, чтобы отказ ToolError был виден дословно.
- */
 function toolOutputText(output: unknown): string {
   if (typeof output === "string") {
     return output;

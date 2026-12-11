@@ -101,7 +101,6 @@ export async function POST(req: Request) {
 
     for (const name of NEEDS_APPROVAL) {
       if (tools[name]) {
-        // Флаг AI SDK: перед вызовом инструмента интерфейс спрашивает человека.
         tools[name] = { ...tools[name], needsApproval: true };
       }
     }
@@ -114,7 +113,6 @@ export async function POST(req: Request) {
       maxOutputTokens: 1400,
       temperature: 0.3,
       stopWhen: stepCountIs(8),
-      // Подпись approval-запросов: клиент не сможет подделать подтверждение удаления.
       experimental_toolApprovalSecret:
         process.env.TOOL_APPROVAL_SECRET ?? process.env.MCP_TOKEN,
       prepareStep: ({ messages: stepMessages }) => ({
@@ -128,7 +126,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // Рассуждение модели в браузер не отправляем.
     return result.toUIMessageStreamResponse({ sendReasoning: false });
   } catch (error) {
     await closeMcp(mcp);

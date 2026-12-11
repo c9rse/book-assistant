@@ -244,7 +244,7 @@ def update_book(book_id: int, fields: dict[str, Any]) -> dict[str, Any] | None:
     values = [fields[name] for name in fields]
     with connect() as conn:
         cursor = conn.execute(
-            f"UPDATE books SET {assignments} WHERE id = ?",  # noqa: S608 - имена из allowlist
+            f"UPDATE books SET {assignments} WHERE id = ?",
             (*values, book_id),
         )
         if cursor.rowcount == 0:
